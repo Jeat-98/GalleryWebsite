@@ -42,32 +42,43 @@
     </label>
 
     <details id="categoryFilter" class="category-filter">
-        <summary>▦ All Categories</summary>
+        <summary>All Categories</summary>
         <div id="categoryFilterOptions" class="category-filter-options"></div>
     </details>
 
     <details id="ipBrandFilter" class="ip-brand-filter">
-        <summary>▦ All IP / Brands</summary>
+        <summary>All IP / Brands</summary>
         <div id="ipBrandFilterOptions" class="ip-brand-filter-options"></div>
     </details>
 
     <select id="favoriteFilter">
-        <option value="all">♥ All Favorites</option>
-        <option value="favorite">♥ Favorites Only</option>
-        <option value="not-favorite">♡ Not Favorites</option>
+        <option value="all">All Items</option>
+        <option value="favorite">Favorites Items</option>
+        <option value="not-favorite">Not Favorites Items</option>
     </select>
 
-    <label class="sort-control" aria-label="Sort collection">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 10h10m-7 4h7m-4 4h4"></path><path d="M4 14v6m0 0-2-2m2 2 2-2"></path></svg>
-    <select id="sortFilter">
-        <option value="newest">Sort by Date</option>
+    <details id="sortControl" class="sort-control">
+        <summary aria-label="Sort collection">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 10h10m-7 4h7m-4 4h4"></path><path d="M4 14v6m0 0-2-2m2 2 2-2"></path></svg>
+            <span id="sortLabel">Sort by Newest</span>
+        </summary>
+        <div id="sortOptions" class="sort-options" role="group" aria-label="Sort collection">
+            <button type="button" class="sort-option" data-sort-value="newest" aria-pressed="true">Sort by Newest</button>
+            <button type="button" class="sort-option" data-sort-value="oldest" aria-pressed="false">Oldest First</button>
+            <button type="button" class="sort-option" data-sort-value="name-asc" aria-pressed="false">A to Z</button>
+            <button type="button" class="sort-option" data-sort-value="name-desc" aria-pressed="false">Z to A</button>
+            <button type="button" class="sort-option" data-sort-value="price-low" aria-pressed="false">Price: Low to High</button>
+            <button type="button" class="sort-option" data-sort-value="price-high" aria-pressed="false">Price: High to Low</button>
+        </div>
+    </details>
+    <select id="sortFilter" class="sort-filter-state" aria-hidden="true" tabindex="-1">
+        <option value="newest" selected>Sort by Newest</option>
         <option value="oldest">Oldest First</option>
-        <option value="name-asc">A–Z Name</option>
-        <option value="name-desc">Z–A Name</option>
-        <option value="price-low">Price: Low → High</option>
-        <option value="price-high">Price: High → Low</option>
+        <option value="name-asc">A to Z</option>
+        <option value="name-desc">Z to A</option>
+        <option value="price-low">Price: Low to High</option>
+        <option value="price-high">Price: High to Low</option>
     </select>
-    </label>
 
     <button
         type="button"
@@ -86,6 +97,8 @@
     </button>
 
     </div>
+
+    <div id="activeFilterChips" class="active-filter-chips" aria-live="polite" hidden></div>
 
     <!-- Collection Stats and Export -->
 
@@ -341,7 +354,7 @@
 >
 
     <div class="item-modal-content">
-
+        <div class="item-modal-header">
         <button
             type="button"
             class="modal-close"
@@ -350,6 +363,7 @@
         >
             ×
         </button>
+        </div>
 
         <div id="modalContent"></div>
 

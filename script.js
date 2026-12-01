@@ -237,7 +237,100 @@ function filterItems() {
     });
 
 
+    renderActiveFilterChips();
+    updateSortControl();
     displayItems(filtered);
+}
+
+function hasActiveFilters() {
+    return Boolean(
+        document.getElementById("searchInput")?.value.trim() ||
+        document.querySelector('input[name="categoryFilterOption"]:checked:not([data-all])') ||
+        document.querySelector('input[name="ipBrandFilterOption"]:checked:not([data-all])') ||
+        (document.getElementById("favoriteFilter")?.value || "all") !== "all"
+    );
+}
+
+function updateSortControl() {
+    const sortFilter = document.getElementById("sortFilter");
+    const sortLabel = document.getElementById("sortLabel");
+    if (!sortFilter || !sortLabel) return;
+
+    sortLabel.textContent = sortFilter.selectedOptions[0]?.textContent || "Sort by Newest";
+    document.querySelectorAll(".sort-option").forEach(button => {
+        button.setAttribute("aria-pressed", String(button.dataset.sortValue === sortFilter.value));
+    });
+}
+
+function renderActiveFilterChips() {
+    const container = document.getElementById("activeFilterChips");
+    if (!container) return;
+
+    container.replaceChildren();
+
+    const addChip = (label, ariaLabel, removeFilter) => {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = "active-filter-chip";
+        chip.setAttribute("aria-label", ariaLabel);
+        chip.append(document.createTextNode(label));
+
+        const removeIcon = document.createElement("span");
+        removeIcon.className = "active-filter-chip-remove";
+        removeIcon.setAttribute("aria-hidden", "true");
+        removeIcon.textContent = "×";
+        chip.append(removeIcon);
+        chip.addEventListener("click", removeFilter);
+        container.append(chip);
+    };
+
+    const searchInput = document.getElementById("searchInput");
+    const searchText = searchInput?.value.trim();
+    if (searchText) {
+        addChip(`Search: ${searchText}`, `Remove search: ${searchText}`, () => {
+            searchInput.value = "";
+            filterItems();
+        });
+    }
+
+    document.querySelectorAll('input[name="categoryFilterOption"]:checked:not([data-all])')
+        .forEach(input => {
+            addChip(`Category: ${input.value}`, `Remove category filter: ${input.value}`, () => {
+                input.checked = false;
+                const remaining = document.querySelector('input[name="categoryFilterOption"]:checked:not([data-all])');
+                const allOption = document.querySelector('input[name="categoryFilterOption"][data-all]');
+                if (!remaining && allOption) allOption.checked = true;
+                updateCategoryFilterLabel();
+                filterItems();
+            });
+        });
+
+    document.querySelectorAll('input[name="ipBrandFilterOption"]:checked:not([data-all])')
+        .forEach(input => {
+            addChip(`IP / Brand: ${input.value}`, `Remove IP / Brand filter: ${input.value}`, () => {
+                input.checked = false;
+                const remaining = document.querySelector('input[name="ipBrandFilterOption"]:checked:not([data-all])');
+                const allOption = document.querySelector('input[name="ipBrandFilterOption"][data-all]');
+                if (!remaining && allOption) allOption.checked = true;
+                updateIPBrandFilterLabel();
+                filterItems();
+            });
+        });
+
+    const favoriteFilter = document.getElementById("favoriteFilter");
+    if (favoriteFilter?.value === "favorite") {
+        addChip("Favorites Items", "Remove favorites filter", () => {
+            favoriteFilter.value = "all";
+            filterItems();
+        });
+    } else if (favoriteFilter?.value === "not-favorite") {
+        addChip("Not Favorites Items", "Remove not-favorites filter", () => {
+            favoriteFilter.value = "all";
+            filterItems();
+        });
+    }
+
+    container.hidden = container.childElementCount === 0;
 }
 
 /* ==============================
@@ -279,6 +372,7 @@ function displayItems(items) {
                 <p>
                     Try changing your search or filters.
                 </p>
+                <button type="button" class="empty-clear-filters" data-clear-filters>Clear Filters</button>
             </div>
           `
         : `
@@ -762,13 +856,7 @@ function updateCollectionOverview(visibleItems = allItems) {
         return;
     }
 
-    const hasActiveFilters = Boolean(
-        document.getElementById("searchInput")?.value.trim() ||
-        document.querySelector('input[name="categoryFilterOption"]:checked:not([data-all])') ||
-        document.querySelector('input[name="ipBrandFilterOption"]:checked:not([data-all])') ||
-        (document.getElementById("favoriteFilter")?.value || "all") !== "all"
-    );
-    categoryStats.style.display = hasActiveFilters ? "inline-flex" : "none";
+    categoryStats.style.display = hasActiveFilters() ? "inline-flex" : "none";
 
 
     /* ==============================
@@ -1819,11 +1907,11 @@ function updateIPBrandFilterLabel() {
     ).map(input => input.value);
 
     if (selected.length === 0) {
-        summary.textContent = "▦ All IP / Brands";
+        summary.textContent = "All IP / Brands";
     } else if (selected.length === 1) {
-        summary.textContent = `▦ ${selected[0]}`;
+        summary.textContent = selected[0];
     } else {
-        summary.textContent = `▦ ${selected.length} IP / Brands selected`;
+        summary.textContent = `${selected.length} IP / Brands selected`;
     }
 }
 
@@ -1892,11 +1980,11 @@ function updateCategoryFilterLabel() {
     ).map(input => input.value);
 
     if (selected.length === 0) {
-        summary.textContent = "▦ All Categories";
+        summary.textContent = "All Categories";
     } else if (selected.length === 1) {
-        summary.textContent = `▦ ${selected[0]}`;
+        summary.textContent = selected[0];
     } else {
-        summary.textContent = `▦ ${selected.length} Categories selected`;
+        summary.textContent = `${selected.length} Categories selected`;
     }
 }
 
@@ -2508,7 +2596,7 @@ document.getElementById("ipBrandFilter")
     });
 
 document.addEventListener("click", event => {
-    ["categoryFilter", "ipBrandFilter"].forEach(filterId => {
+    ["categoryFilter", "ipBrandFilter", "sortControl"].forEach(filterId => {
         const filter = document.getElementById(filterId);
         if (filter?.open && !filter.contains(event.target)) {
             filter.open = false;
@@ -2530,33 +2618,52 @@ document.getElementById("sortFilter")
         filterItems
     );
 
+document.getElementById("sortOptions")
+    .addEventListener("click", event => {
+        const sortButton = event.target.closest("[data-sort-value]");
+        if (!sortButton) return;
+
+        document.getElementById("sortFilter").value = sortButton.dataset.sortValue;
+        document.getElementById("sortControl").open = false;
+        filterItems();
+    });
+
 
 /* ==============================
    CLEAR FILTERS
 ============================== */
 
+function clearCollectionFilters() {
+
+    document.getElementById("searchInput").value = "";
+
+    document.querySelectorAll('input[name="categoryFilterOption"]:not([data-all])')
+        .forEach(input => { input.checked = false; });
+    const allCategoriesOption = document.querySelector('input[name="categoryFilterOption"][data-all]');
+    if (allCategoriesOption) allCategoriesOption.checked = true;
+    updateCategoryFilterLabel();
+
+    document.querySelectorAll('input[name="ipBrandFilterOption"]:not([data-all])')
+        .forEach(input => { input.checked = false; });
+    const allIPBrandsOption = document.querySelector('input[name="ipBrandFilterOption"][data-all]');
+    if (allIPBrandsOption) allIPBrandsOption.checked = true;
+    updateIPBrandFilterLabel();
+
+    document.getElementById("favoriteFilter").value = "all";
+
+    document.getElementById("sortFilter").value = "newest";
+
+    filterItems();
+}
+
 document.getElementById("clearFiltersButton")
-    .addEventListener("click", () => {
+    .addEventListener("click", clearCollectionFilters);
 
-        document.getElementById("searchInput").value = "";
-
-        document.querySelectorAll('input[name="categoryFilterOption"]:not([data-all])')
-            .forEach(input => { input.checked = false; });
-        const allCategoriesOption = document.querySelector('input[name="categoryFilterOption"][data-all]');
-        if (allCategoriesOption) allCategoriesOption.checked = true;
-        updateCategoryFilterLabel();
-
-        document.querySelectorAll('input[name="ipBrandFilterOption"]:not([data-all])')
-            .forEach(input => { input.checked = false; });
-        const allIPBrandsOption = document.querySelector('input[name="ipBrandFilterOption"][data-all]');
-        if (allIPBrandsOption) allIPBrandsOption.checked = true;
-        updateIPBrandFilterLabel();
-
-        document.getElementById("favoriteFilter").value = "all";
-
-        document.getElementById("sortFilter").value = "newest";
-
-        filterItems();
+document.getElementById("gallery")
+    .addEventListener("click", event => {
+        if (event.target.closest("[data-clear-filters]")) {
+            clearCollectionFilters();
+        }
     });
 
 document.getElementById("exportCollectionButton")
@@ -2957,11 +3064,9 @@ const image =
         ? `
             <div class="modal-image-gallery">
 
-                <div class="viewer-toolbar">
-                    <span id="modalImageCounter" aria-live="polite">1 / ${imageUrls.length}</span>
-                </div>
-
                 <div class="modal-main-image-container" id="modalImageStage">
+
+    <span id="modalImageCounter" class="modal-image-counter" aria-live="polite">1 / ${imageUrls.length}</span>
 
     ${
         imageUrls.length > 1
@@ -2997,6 +3102,7 @@ const image =
     }
 
 </div>
+            </div>
 
                 ${
                     imageUrls.length > 1
@@ -3029,8 +3135,6 @@ const image =
                           `
                         : ""
                 }
-
-            </div>
           `
         : "";
 
@@ -3078,8 +3182,8 @@ const image =
                     </dl>
                     ${categoryText ? `<div class="modal-category-badges">${categories.map(value => `<span class="modal-category-badge">${String(value).replace(/[&<>"]/g, char => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[char]))}</span>`).join("")}</div>` : ""}
                     <dl class="modal-info modal-info-location">
-                        ${item.location ? `<div class="modal-info-row"><dt>${locationIcon} Location</dt><dd>${item.location}</dd></div>` : ""}
-                        ${item.collection_date ? `<div class="modal-info-row"><dt>${dateIcon} Collection Date</dt><dd>${formatDate(item.collection_date)}</dd></div>` : ""}
+                        ${item.location ? `<div class="modal-info-row"><dt aria-label="Location">${locationIcon}</dt><dd>${item.location}</dd></div>` : ""}
+                        ${item.collection_date ? `<div class="modal-info-row"><dt aria-label="Collection date">${dateIcon}</dt><dd>${formatDate(item.collection_date)}</dd></div>` : ""}
                     </dl>
                     <div class="modal-description-section">
                         <h3>Description</h3>
