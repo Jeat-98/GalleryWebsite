@@ -3043,3 +3043,80 @@ body.item-modal-open {
     }
     .modal-thumbnails { max-height: 100px; }
 }
+
+/* Search and filter usability improvements */
+#searchInput { font-size: 15px; }
+.category-filter > summary,
+.ip-brand-filter > summary,
+#favoriteFilter,
+.sort-control > summary,
+.clear-button,
+.add-button { font-size: 14px; }
+.category-filter > summary,
+.ip-brand-filter > summary,
+#favoriteFilter,
+.sort-control > summary,
+.clear-button,
+.add-button { min-height: 44px; }
+.filter-guidance {
+    margin: -8px 0 14px;
+    color: #625b52;
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+/* Keep modal thumbnails on one scrollable row and emphasize selection. */
+.modal-thumbnails {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-width: thin;
+}
+.modal-thumbnail {
+    width: 56px;
+    height: 56px;
+    flex: 0 0 56px;
+    scroll-snap-align: start;
+}
+.modal-thumbnail.active {
+    border-color: #55796c;
+    box-shadow: 0 0 0 2px rgba(85, 121, 108, .2);
+}
+.modal-thumbnail:focus-visible {
+    outline: 3px solid #55796c;
+    outline-offset: 2px;
+    opacity: 1;
+}
+
+@media (max-width: 700px) {
+    .controls {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: stretch;
+        gap: 9px;
+    }
+    .search-control { grid-column: 1 / -1; order: 0; }
+    .category-filter, .ip-brand-filter, #favoriteFilter, .sort-control {
+        width: 100%;
+        min-width: 0;
+        max-width: none;
+        flex: initial;
+        order: 1;
+    }
+    .category-filter > summary, .ip-brand-filter > summary,
+    #favoriteFilter, .sort-control > summary { width: 100%; }
+    .clear-button, .add-button { width: 100%; order: 2; }
+    .filter-guidance { margin-top: -5px; }
+    .modal-thumbnail { width: 52px; height: 52px; flex-basis: 52px; }
+}
+
+@media (max-width: 380px) {
+    .controls { grid-template-columns: minmax(0, 1fr); }
+    .search-control, .category-filter, .ip-brand-filter,
+    #favoriteFilter, .sort-control, .clear-button, .add-button {
+        grid-column: 1;
+    }
+}
