@@ -674,27 +674,6 @@ const image =
                     </div>
 
 
-                    <!-- ACTIONS -->
-
-                    <div class="card-actions">
-
-                        <button
-                            class="edit-button"
-                            onclick="editItem(${item.id})"
-                        >
-                            ✏️ Edit
-                        </button>
-
-
-                        <button
-                            class="delete-button"
-                            onclick="deleteItem(${item.id})"
-                        >
-                            🗑️ Delete
-                        </button>
-
-                    </div>
-
                 </div>
 
             </div>
